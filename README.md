@@ -115,14 +115,3 @@ docker compose up --build       # app + Redis -> http://localhost:8000
 ```
 
 Or just the image: `docker build -t weather-app .`
-
-## Deploying to Render (free tier)
-
-1. **Push to GitHub** (make sure `uv.lock` is committed and `.env` is not).
-2. **Create a Redis-compatible store**: Render dashboard -> *New* -> *Key Value*, choose the *Free* plan and the region you will use for the app. Copy its **Internal** connection URL.
-3. **Create the app**: *New* -> *Web Service* -> connect the GitHub repo -> Language **Docker** -> same region as step 2 -> instance type **Free**.
-4. **Environment variables**: `API_KEY` (your key), `REDIS_URL` (the internal URL from step 2), `TRUSTED_PROXY_HOPS` (see below).
-5. **Health check path**: `/health`. Then deploy.
-
-Free instances spin down after a period of inactivity, so the first request after
-a pause can take about a minute. Free tier terms change; check Render's current docs.
