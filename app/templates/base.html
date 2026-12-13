@@ -1,0 +1,27 @@
+{# base.html: the shared page skeleton. Other templates "extend" it and fill
+   in the {% block %} sections, so the header/footer exist in one place only. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Weather{% endblock %}</title>
+  {# url_for('static', path=...) builds the URL of a file in app/static. #}
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}">&#9729; Weather</a>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    Data from <a href="https://www.visualcrossing.com/">Visual Crossing</a>
+    &middot; <a href="{{ url_for('weather_json', city='Lagos') }}">JSON API example</a>
+    &middot; <a href="/docs">API docs</a>
+  </footer>
+</body>
+</html>

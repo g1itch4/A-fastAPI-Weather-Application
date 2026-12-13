@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ weather.resolvedAddress }} &middot; Weather{% endblock %}
+
+{% block content %}
+{# `set` creates template variables to keep the markup short. Visual Crossing
+   returns an `icon` name; this dict maps it to an emoji (unknown -> thermometer). #}
+{% set c = weather.currentConditions %}
+{% set icons = {
+  'clear-day': '☀️', 'clear-night': '🌙',
+  'partly-cloudy-day': '⛅', 'partly-cloudy-night': '☁️',
+  'cloudy': '☁️', 'rain': '🌧️', 'showers-day': '🌦️', 'showers-night': '🌧️',
+  'thunder-rain': '⛈️', 'thunder-showers-day': '⛈️', 'thunder-showers-night': '⛈️',
+  'snow': '❄️', 'snow-showers-day': '🌨️', 'snow-showers-night': '🌨️',
+  'fog': '🌫️', 'wind': '💨'
+} %}
+
+<form class="search" method="get" action="{{ url_for('forecast') }}">
+  <input type="text" name="city" value="{{ city }}" minlength="2" maxlength="40"
+         required aria-label="City">
+  <button type="submit">Search</button>
+</form>
+
+<section class="card current">
+  <h1>{{ weather.resolvedAddress }}</h1>
+  <p class="muted">
+    {{ weather.timezone }} &middot;
+    {{ "%.2f"|format(weather.latitude) }}, {{ "%.2f"|format(weather.longitude) }}
+    &middot; updated {{ c.datetime.strftime("%H:%M") }} local time
+  </p>
+
+  <p class="temp">
+    <span class="emoji">{{ icons.get(c.icon, '🌡️') }}</span>
+    {{ c.temp|round(1) }}&deg;C
+  </p>
+  <p>{{ c.conditions }} &middot; feels like {{ c.feelslike|round(1) }}&deg;C</p>
+
+  {# <dl> is a "description list": term (dt) + value (dd) pairs. #}
+  <dl class="stats">
+    <div><dt>Humidity</dt><dd>{{ c.humidity|round(0)|int }}%</dd></div>
+    <div><dt>Wind</dt><dd>{{ c.windspeed|round(1) }} km/h</dd></div>
+    <div><dt>Pressure</dt><dd>{{ c.pressure|round(0)|int }} hPa</dd></div>
+    <div><dt>UV index</dt><dd>{{ c.uvindex|round(0)|int }}</dd></div>
+    <div><dt>Sunrise</dt><dd>{{ c.sunrise.strftime("%H:%M") }}</dd></div>
+    <div><dt>Sunset</dt><dd>{{ c.sunset.strftime("%H:%M") }}</dd></div>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Forecast</h2>
+  {# The wrapper lets the table scroll sideways on small screens. #}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Day</th><th>Conditions</th><th>High / Low</th><th>Rain chance</th><th>Wind</th></tr>
+      </thead>
+      <tbody>
+        {# Slicing with [:7] shows at most the next 7 days. #}
+        {% for day in weather.days[:7] %}
+        <tr>
+          <td>{{ day.datetime.strftime("%a %d %b") }}</td>
+          <td>{{ icons.get(day.icon, '🌡️') }} {{ day.conditions }}</td>
+          <td>{{ day.tempmax|round(0)|int }}&deg; / {{ day.tempmin|round(0)|int }}&deg;</td>
+          <td>{{ day.precipprob|round(0)|int }}%</td>
+          <td>{{ day.windspeed|round(0)|int }} km/h</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

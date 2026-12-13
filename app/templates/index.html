@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Weather &middot; Search{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Check the weather</h1>
+  <p class="muted">Enter a city or location, e.g. <em>Lagos</em> or <em>Paris, France</em>.</p>
+
+  {# method="get" puts the input in the URL (/forecast?city=Lagos), which makes
+     results bookmarkable. Reading data is a GET; changing data would be a POST. #}
+  <form class="search" method="get" action="{{ url_for('forecast') }}">
+    {# {{ city }} is user input; Jinja autoescapes it, which blocks XSS. #}
+    <input type="text" name="city" value="{{ city }}" placeholder="City"
+           minlength="2" maxlength="40" required autofocus aria-label="City">
+    <button type="submit">Search</button>
+  </form>
+
+  {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+</section>
+{% endblock %}

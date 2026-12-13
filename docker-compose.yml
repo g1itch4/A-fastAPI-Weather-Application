@@ -1,0 +1,26 @@
+# Docker Compose starts several containers together from one file.
+# Run:  docker compose up --build        Stop:  docker compose down
+services:
+  web:                          # our FastAPI app
+    build: .                    # build the image from the Dockerfile here
+    ports:
+      - "8000:8000"             # HOST_PORT:CONTAINER_PORT -> http://localhost:8000
+    env_file: .env              # load API_KEY etc. from your local .env
+    environment:
+      # Overrides REDIS_URL from .env. Containers reach each other by SERVICE
+      # NAME on a private network, so the host is "redis", not "localhost".
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy   # wait until Redis answers PING
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine       # official image; "alpine" = tiny
+    # No `ports:` -> Redis is reachable ONLY by other containers, not the internet.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped

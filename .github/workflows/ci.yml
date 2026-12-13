@@ -1,0 +1,27 @@
+# GitHub Actions: runs the tests automatically on every push and pull request.
+# CI = Continuous Integration: catch breakage before it reaches production.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # download the repository code
+      - uses: actions/setup-python@v5      # install Python on the runner
+        with:
+          python-version: "3.14"
+      - run: pip install uv
+      # --locked fails if uv.lock is out of date with pyproject.toml.
+      - run: uv sync --locked
+      - run: uv run pytest -v
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Verifies the Dockerfile still builds (without pushing anywhere).
+      - run: docker build -t weather-app .

@@ -1,0 +1,11 @@
+# Files NOT sent to the Docker build. Smaller context = faster builds, and
+# secrets (.env) never end up inside an image layer.
+.git
+.github
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.env
+tests
+docker-compose.yml
