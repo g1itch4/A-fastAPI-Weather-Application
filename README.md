@@ -137,15 +137,3 @@ proxies, counted from the right. To find the right `TRUSTED_PROXY_HOPS`:
 1. Set `LOG_LEVEL=DEBUG` and `TRUSTED_PROXY_HOPS=1` and redeploy.
 2. Visit the site and read the `rate-limit ip=... x-forwarded-for=...` log line.
 3. Raise the number until `ip=` equals your real public IP, then set `LOG_LEVEL` back to `INFO`.
-
-## Design notes
-
-- **Async**: while a request waits for Redis or the weather API, the server handles other requests.
-- **Cache-aside**: check Redis, call the API on a miss, store with a TTL.
-- **Fail open**: Redis problems are logged and skipped; the app stays up.
-- **Dependency injection**: Redis and HTTP clients are created once in the lifespan and injected, which also makes testing easy.
-- **Security**: `SecretStr` for the key, URL-encoded city (no parameter injection), no key in logs, Jinja2 autoescaping, strict CSP, non-root container.
-
-## Ideas for next steps
-
-HSTS and trusted-host checks, a Redis-backed sliding-window limiter, structured JSON logging, metrics, caching "not found" results briefly, and a lock to avoid cache stampedes.
