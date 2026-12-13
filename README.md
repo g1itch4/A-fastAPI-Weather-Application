@@ -126,14 +126,3 @@ Or just the image: `docker build -t weather-app .`
 
 Free instances spin down after a period of inactivity, so the first request after
 a pause can take about a minute. Free tier terms change; check Render's current docs.
-
-### Client IPs behind a proxy
-
-Behind a proxy every request appears to come from the proxy, which would make all
-visitors share one rate limit. Proxies pass the real address in `X-Forwarded-For`,
-but clients can forge that header, so the app only trusts entries added by *your*
-proxies, counted from the right. To find the right `TRUSTED_PROXY_HOPS`:
-
-1. Set `LOG_LEVEL=DEBUG` and `TRUSTED_PROXY_HOPS=1` and redeploy.
-2. Visit the site and read the `rate-limit ip=... x-forwarded-for=...` log line.
-3. Raise the number until `ip=` equals your real public IP, then set `LOG_LEVEL` back to `INFO`.
